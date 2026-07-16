@@ -1,0 +1,35 @@
+{
+ "attach_files": "",
+ "attach_print": 0,
+ "channel": "Email",
+ "condition_type": "Python",
+ "creation": "2026-07-15 18:53:46.215809",
+ "date_changed": "appointment_date",
+ "days_in_advance": 1,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Patient Appointment",
+ "enabled": 1,
+ "event": "Days After",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "Dear {{ doc.patient_name }},\n\nWe hope you had a comfortable visit at SSW Clinic on {{ doc.appointment_date }}.\n\nThis is a gentle follow-up regarding your consultation with {{ doc.practitioner_name }}. Please let us know if you need to schedule a follow-up session or have any queries regarding your wellness plan.\n\nYou can register or book another session online at: http://healthcare.local:8006/register\n\nBest regards,\nSSW Clinic Wellness Team",
+ "message_type": "Markdown",
+ "minutes_offset": 0,
+ "modified": "2026-07-15 18:53:46.215809",
+ "modified_by": "Administrator",
+ "module": "Ssw Wellness",
+ "name": "Appointment Follow-up Notification",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "receiver_by_document_field": "patient"
+  },
+  {
+   "receiver_by_role": "Center Manager"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "SSW Clinic: Appointment Follow-up for {{ doc.patient_name }}"
+}

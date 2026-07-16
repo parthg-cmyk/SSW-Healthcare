@@ -1,0 +1,26 @@
+{
+ "content": null,
+ "creation": "2026-07-15 18:44:12.897345",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-07-15 18:44:12.897345",
+ "modified_by": "Administrator",
+ "module": "Ssw Wellness",
+ "name": "doctor_schedule_grid",
+ "owner": "Administrator",
+ "page_name": "doctor_schedule_grid",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Front Office"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Doctor Schedule Grid"
+}

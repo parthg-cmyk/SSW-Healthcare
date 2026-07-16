@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Registration | SSW Wellness Clinic</title>
+    <meta name="description" content="Online patient registration portal for OPD and IPD services.">
+    <!-- Google Fonts: Inter for a clean corporate and professional look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --input-border: #cbd5e1;
+            --input-focus: #0d9488; /* Clinical Teal */
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --accent-primary: #0d9488;
+            --accent-hover: #0f766e;
+            --accent-light: #f0fdfa;
+            --transition-speed: 0.2s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2.5rem 1.25rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Segmented Control Toggle */
+        .toggle-container {
+            display: flex;
+            background-color: #f1f5f9;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 2.5rem;
+            position: relative;
+            border: 1px solid #e2e8f0;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 8px;
+            z-index: 2;
+            transition: color var(--transition-speed);
+        }
+
+        .toggle-btn.active {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            z-index: 1;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+            transition: transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Form Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 580px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+            .container {
+                padding: 2rem 1.5rem;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            background-color: var(--card-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
+            outline: none;
+            width: 100%;
+        }
+
+        input:hover, select:hover {
+            border-color: #cbd5e1;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            background-color: var(--accent-primary);
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transition-speed);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Notification Toast */
+        .notification {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            padding: 0.85rem 1.25rem;
+            border-radius: 8px;
+            border: 1px solid;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .notification.success {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .notification.error {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Simple Success Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(2px);
+            z-index: 99;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .success-modal {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            width: 90%;
+            max-width: 440px;
+            text-align: center;
+            transform: scale(0.95);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .modal-overlay.show .success-modal {
+            transform: scale(1);
+        }
+
+        .success-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--accent-light);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.25rem;
+            border: 1px solid rgba(13, 148, 136, 0.25);
+        }
+
+        .success-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--accent-primary);
+        }
+
+        .success-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .success-message {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1.75rem;
+            line-height: 1.5;
+        }
+
+        .modal-btn {
+            background-color: var(--accent-primary);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 24px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transition-speed);
+        }
+
+        .modal-btn:hover {
+            background-color: var(--accent-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="logo-text">Online Patient Registration Portal</h1>
+        </div>
+
+        <div class="toggle-container">
+            <div class="toggle-slider" id="slider"></div>
+            <button class="toggle-btn active" id="opd-btn" onclick="setAdmissionType('OPD')">OPD Consultation</button>
+            <button class="toggle-btn" id="ipd-btn" onclick="setAdmissionType('IPD')">IPD Inpatient Admission</button>
+        </div>
+
+        <form id="registration-form" onsubmit="handleSubmit(event)">
+            <input type="hidden" id="admission_type" name="admission_type" value="OPD">
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" id="first_name" required placeholder="e.g. John">
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" id="last_name" required placeholder="e.g. Doe">
+                </div>
+                <div class="form-group">
+                    <label for="sex">Gender</label>
+                    <select id="sex" required>
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="mobile_no">Mobile Number</label>
+                    <input type="tel" id="mobile_no" placeholder="e.g. 9876543210">
+                </div>
+                <div class="form-group full-width">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="e.g. john.doe@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="patient_category">Patient Category</label>
+                    <select id="patient_category" required>
+                        <option value="Other">Other (General)</option>
+                        <option value="Staff">Staff</option>
+                        <option value="FT Teacher">FT Teacher</option>
+                        <option value="PT Teacher">PT Teacher</option>
+                        <option value="Partner">Partner</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tariff_type">Tariff Option</label>
+                    <select id="tariff_type" required>
+                        <option value="National">National</option>
+                        <option value="International">International</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit-btn">
+                <span class="spinner" id="btn-spinner"></span>
+                <span id="btn-text">Register Patient</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="notification" id="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Success Modal Overlay -->
+    <div class="modal-overlay" id="success-overlay">
+        <div class="success-modal">
+            <div class="success-icon">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+            </div>
+            <h2 class="success-title">Registration Success</h2>
+            <p class="success-message" id="success-modal-msg">The patient details have been registered successfully.</p>
+            <button class="modal-btn" onclick="closeSuccessModal()">Done</button>
+        </div>
+    </div>
+
+    <script>
+        function setAdmissionType(type) {
+            document.getElementById('admission_type').value = type;
+            const slider = document.getElementById('slider');
+            const opdBtn = document.getElementById('opd-btn');
+            const ipdBtn = document.getElementById('ipd-btn');
+            
+            if (type === 'OPD') {
+                slider.style.transform = 'translateX(0)';
+                opdBtn.classList.add('active');
+                ipdBtn.classList.remove('active');
+            } else {
+                slider.style.transform = 'translateX(100%)';
+                ipdBtn.classList.add('active');
+                opdBtn.classList.remove('active');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.className = `notification ${type}`;
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('success-overlay').classList.remove('show');
+            document.getElementById('registration-form').reset();
+            setAdmissionType('OPD');
+        }
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('submit-btn');
+            const spinner = document.getElementById('btn-spinner');
+            const btnText = document.getElementById('btn-text');
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            spinner.style.display = 'block';
+            btnText.textContent = 'Registering...';
+
+            const payload = {
+                first_name: document.getElementById('first_name').value.trim(),
+                last_name: document.getElementById('last_name').value.trim(),
+                sex: document.getElementById('sex').value,
+                email: document.getElementById('email').value.trim(),
+                mobile_no: document.getElementById('mobile_no').value.trim(),
+                patient_category: document.getElementById('patient_category').value,
+                tariff_type: document.getElementById('tariff_type').value,
+                admission_type: document.getElementById('admission_type').value
+            };
+
+            try {
+                const response = await fetch('/api/method/ssw_wellness.ssw_wellness.setup.register_patient', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Frappe-CSRF-Token': "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                
+                if (result.message && result.message.status === 'success') {
+                    document.getElementById('success-modal-msg').innerHTML = result.message.message;
+                    document.getElementById('success-overlay').classList.add('show');
+                } else {
+                    const errMsg = (result.message && result.message.message) || 'An unexpected error occurred.';
+                    showToast(errMsg, 'error');
+                }
+            } catch (error) {
+                showToast('Network error: Could not reach the server.', 'error');
+                console.error(error);
+            } finally {
+                // Restore button state
+                submitBtn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.textContent = 'Register Patient';
+            }
+        }
+    </script>
+</body>
+</html>

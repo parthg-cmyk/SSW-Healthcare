@@ -26,7 +26,7 @@ app_license = "mit"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/ssw_wellness/css/ssw_wellness.css"
-# app_include_js = "/assets/ssw_wellness/js/ssw_wellness.js"
+app_include_js = "/assets/ssw_wellness/js/patient_appointment_calendar.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/ssw_wellness/css/ssw_wellness.css"
@@ -43,7 +43,7 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Healthcare Practitioner": "public/js/healthcare_practitioner.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -86,7 +86,7 @@ app_license = "mit"
 # ------------
 
 # before_install = "ssw_wellness.install.before_install"
-# after_install = "ssw_wellness.install.after_install"
+after_install = "ssw_wellness.ssw_wellness.setup.run_setup"
 
 # Uninstallation
 # ------------
@@ -138,13 +138,11 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Sales Invoice": {
+		"validate": "ssw_wellness.ssw_wellness.setup.apply_patient_category_discount"
+	}
+}
 
 # Scheduled Tasks
 # ---------------
