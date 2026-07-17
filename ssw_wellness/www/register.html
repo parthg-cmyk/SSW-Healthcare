@@ -379,6 +379,14 @@
                     <input type="email" id="email" required placeholder="e.g. john.doe@example.com">
                 </div>
                 <div class="form-group">
+                    <label for="company">Center</label>
+                    <select id="company" required onchange="loadDoctorsForCenter()">
+                        <option value="SSW Clinic Delhi">SSW Clinic Delhi</option>
+                        <option value="SSW Clinic Mumbai">SSW Clinic Mumbai</option>
+                        <option value="SSW Clinic Bangalore">SSW Clinic Bangalore</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="patient_category">Patient Category</label>
                     <select id="patient_category" required>
                         <option value="Other">Other (General)</option>
@@ -393,6 +401,20 @@
                     <select id="tariff_type" required>
                         <option value="National">National</option>
                         <option value="International">International</option>
+                    </select>
+                </div>
+                <div class="form-group" id="appointment-date-group">
+                    <label for="appointment_date">Preferred Appointment Date</label>
+                    <input type="date" id="appointment_date" required>
+                </div>
+                <div class="form-group" id="appointment-time-group">
+                    <label for="appointment_time">Preferred Appointment Time</label>
+                    <input type="time" id="appointment_time" required>
+                </div>
+                <div class="form-group full-width" id="doctor-group">
+                    <label for="practitioner">Preferred Doctor</label>
+                    <select id="practitioner" required>
+                        <option value="" disabled selected>Select a center first…</option>
                     </select>
                 </div>
             </div>
@@ -429,17 +451,74 @@
             const slider = document.getElementById('slider');
             const opdBtn = document.getElementById('opd-btn');
             const ipdBtn = document.getElementById('ipd-btn');
-            
+            const dateInput = document.getElementById('appointment_date');
+            const timeInput = document.getElementById('appointment_time');
+            const doctorInput = document.getElementById('practitioner');
+            const dateGroup = document.getElementById('appointment-date-group');
+            const timeGroup = document.getElementById('appointment-time-group');
+            const doctorGroup = document.getElementById('doctor-group');
+
             if (type === 'OPD') {
                 slider.style.transform = 'translateX(0)';
                 opdBtn.classList.add('active');
                 ipdBtn.classList.remove('active');
+                // An appointment is created the moment an OPD patient registers, so a
+                // date/time/doctor is mandatory here — but only for OPD; IPD admits
+                // straight to a bed with no appointment slot involved, so hide + un-require them.
+                dateGroup.style.display = '';
+                timeGroup.style.display = '';
+                doctorGroup.style.display = '';
+                dateInput.required = true;
+                timeInput.required = true;
+                doctorInput.required = true;
             } else {
                 slider.style.transform = 'translateX(100%)';
                 ipdBtn.classList.add('active');
                 opdBtn.classList.remove('active');
+                dateGroup.style.display = 'none';
+                timeGroup.style.display = 'none';
+                doctorGroup.style.display = 'none';
+                dateInput.required = false;
+                timeInput.required = false;
+                doctorInput.required = false;
             }
         }
+
+        async function loadDoctorsForCenter() {
+            const company = document.getElementById('company').value;
+            const doctorSelect = document.getElementById('practitioner');
+            doctorSelect.disabled = true;
+            doctorSelect.innerHTML = '<option value="" disabled selected>Loading doctors…</option>';
+
+            try {
+                const response = await fetch('/api/method/ssw_wellness.ssw_wellness.setup.get_available_doctors?company=' + encodeURIComponent(company));
+                const result = await response.json();
+                const doctors = result.message || [];
+
+                if (!doctors.length) {
+                    doctorSelect.innerHTML = '<option value="" disabled selected>No doctors available at this center</option>';
+                    return;
+                }
+                doctorSelect.innerHTML = '<option value="" disabled selected>Select a doctor</option>' +
+                    doctors.map(d => `<option value="${d.name}">${d.practitioner_name}</option>`).join('');
+            } catch (error) {
+                doctorSelect.innerHTML = '<option value="" disabled selected>Could not load doctors — try again</option>';
+                console.error(error);
+            } finally {
+                doctorSelect.disabled = false;
+            }
+        }
+
+        function setAppointmentDefaults() {
+            const dateInput = document.getElementById('appointment_date');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+            if (!dateInput.value) dateInput.value = today;
+            const timeInput = document.getElementById('appointment_time');
+            if (!timeInput.value) timeInput.value = '10:00';
+        }
+        setAppointmentDefaults();
+        loadDoctorsForCenter();
 
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
@@ -455,6 +534,8 @@
             document.getElementById('success-overlay').classList.remove('show');
             document.getElementById('registration-form').reset();
             setAdmissionType('OPD');
+            setAppointmentDefaults();
+            loadDoctorsForCenter();
         }
 
         async function handleSubmit(event) {
@@ -469,6 +550,7 @@
             spinner.style.display = 'block';
             btnText.textContent = 'Registering...';
 
+            const admissionType = document.getElementById('admission_type').value;
             const payload = {
                 first_name: document.getElementById('first_name').value.trim(),
                 last_name: document.getElementById('last_name').value.trim(),
@@ -477,7 +559,13 @@
                 mobile_no: document.getElementById('mobile_no').value.trim(),
                 patient_category: document.getElementById('patient_category').value,
                 tariff_type: document.getElementById('tariff_type').value,
-                admission_type: document.getElementById('admission_type').value
+                admission_type: admissionType,
+                company: document.getElementById('company').value,
+                // Only meaningful for OPD — an appointment is created at registration
+                // time, so the slot and doctor the patient picked have to travel with the request.
+                appointment_date: admissionType === 'OPD' ? document.getElementById('appointment_date').value : null,
+                appointment_time: admissionType === 'OPD' ? document.getElementById('appointment_time').value : null,
+                practitioner: admissionType === 'OPD' ? document.getElementById('practitioner').value : null
             };
 
             try {

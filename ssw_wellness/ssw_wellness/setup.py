@@ -1288,6 +1288,35 @@ def seed_item_masters():
     print(f"Seeded {len(PHARMACY_ITEMS)} pharmacy item(s) + 2 billing service items + reorder levels.")
 
 
+def attach_item_images():
+    """Set a category icon on every Item — oils, herbal powders, consumables,
+    drugs, therapy services, and billing items each get their own — so item
+    lists, POS, and the pharmacy screens don't show blank placeholders."""
+    def icon_for(item_code, item_group):
+        base = "/assets/ssw_wellness/images/"
+        if "oil" in item_code.lower():
+            return base + "item-oil.svg"
+        if item_group == "Oils & Herbal Products":
+            return base + "item-herbal.svg"
+        if item_group == "Consumable":
+            return base + "item-consumable.svg"
+        if item_group == "Drug":
+            return base + "item-drug.svg"
+        if item_code in ("Consultation Fee", "IPD Bed Charge (Per Day)"):
+            return base + "item-billing.svg"
+        if item_group == "Services":
+            return base + "item-therapy.svg"
+        return None
+
+    updated = 0
+    for row in frappe.get_all("Item", fields=["name", "item_group", "image"]):
+        icon = icon_for(row.name, row.item_group)
+        if icon and row.image != icon:
+            frappe.db.set_value("Item", row.name, "image", icon)
+            updated += 1
+    print(f"Set a category image on {updated} Item record(s).")
+
+
 DRUG_ITEMS = ["Paracetamol 500mg", "Amoxicillin 250mg", "Ranitidine 150mg", "Diazepam 5mg"]
 
 
@@ -1703,6 +1732,24 @@ def apply_patient_category_discount(doc, method=None):
 
 
 @frappe.whitelist(allow_guest=True)
+def get_available_doctors(company):
+    """Doctors actually scheduled at the given center — same Practitioner ->
+    Schedule -> Service Unit -> Company chain used by the Doctor Schedule Grid,
+    so the registration form only ever offers a doctor who's really there."""
+    doctor_names = frappe.get_all("Healthcare Practitioner", filters={"ssw_practitioner_type": ["in", ["Doctor", "Both"]]}, pluck="name")
+    if not doctor_names:
+        return []
+    return frappe.db.sql("""
+        SELECT DISTINCT hp.name, hp.practitioner_name
+        FROM `tabHealthcare Practitioner` hp
+        INNER JOIN `tabPractitioner Service Unit Schedule` pss ON pss.parent = hp.name
+        INNER JOIN `tabHealthcare Service Unit` hsu ON hsu.name = pss.service_unit
+        WHERE hp.name IN %(doctors)s AND hsu.company = %(company)s
+        ORDER BY hp.practitioner_name
+    """, {"doctors": doctor_names, "company": company}, as_dict=True)
+
+
+@frappe.whitelist(allow_guest=True)
 def register_patient(**kwargs):
     try:
         args = frappe.local.form_dict
@@ -1714,32 +1761,53 @@ def register_patient(**kwargs):
         patient_category = args.get("patient_category") or kwargs.get("patient_category") or "Other"
         tariff_type = args.get("tariff_type") or kwargs.get("tariff_type") or "National"
         admission_type = args.get("admission_type") or kwargs.get("admission_type") or "OPD"
+        appointment_date = args.get("appointment_date") or kwargs.get("appointment_date")
+        appointment_time = args.get("appointment_time") or kwargs.get("appointment_time")
+        company = args.get("company") or kwargs.get("company")
+        practitioner = args.get("practitioner") or kwargs.get("practitioner")
 
         if not (first_name and last_name and sex and email):
             return {"status": "error", "message": "Missing required fields: first_name, last_name, sex, and email are mandatory."}
+
+        if not company or not frappe.db.exists("Company", company):
+            return {"status": "error", "message": "Please choose a valid center."}
+
+        # An appointment is created the moment an OPD patient registers, so the slot
+        # and doctor they picked are mandatory here too — the form only requires/
+        # sends these for OPD, but re-validate server-side rather than trusting the client.
+        if admission_type == "OPD":
+            if not (appointment_date and appointment_time):
+                return {"status": "error", "message": "Please choose a preferred appointment date and time."}
+            if frappe.utils.getdate(appointment_date) < frappe.utils.getdate(frappe.utils.today()):
+                return {"status": "error", "message": "Appointment date cannot be in the past."}
+            if not practitioner or not frappe.db.exists("Healthcare Practitioner", practitioner):
+                return {"status": "error", "message": "Please choose a doctor."}
+            if not any(d.name == practitioner for d in get_available_doctors(company)):
+                return {"status": "error", "message": "That doctor is not available at the selected center. Please pick again."}
 
         if frappe.db.exists("Patient", {"email": email}):
             return {"status": "error", "message": f"Patient with email {email} already exists."}
 
         patient = frappe.get_doc({
             "doctype": "Patient", "first_name": first_name, "last_name": last_name, "sex": sex, "email": email,
-            "mobile_in_patient_details": mobile_no, "patient_category": patient_category, "tariff_type": tariff_type,
-            "ssw_admission_type": admission_type, "company": "SSW Clinic Delhi"
+            "mobile": mobile_no, "patient_category": patient_category, "tariff_type": tariff_type,
+            "ssw_admission_type": admission_type, "company": company
         })
         patient.insert(ignore_permissions=True)
 
         if admission_type == "OPD":
-            doc_name = frappe.db.get_value("Healthcare Practitioner", {"ssw_practitioner_type": "Doctor"}, "name")
+            practitioner_name = frappe.db.get_value("Healthcare Practitioner", practitioner, "practitioner_name")
             appointment = frappe.get_doc({
-                "doctype": "Patient Appointment", "patient": patient.name, "appointment_date": frappe.utils.today(),
-                "appointment_type": "Consultation", "appointment_for": "Practitioner", "practitioner": doc_name or "",
-                "status": "Scheduled", "company": "SSW Clinic Delhi"
+                "doctype": "Patient Appointment", "patient": patient.name, "appointment_date": appointment_date,
+                "appointment_time": appointment_time,
+                "appointment_type": "Consultation", "appointment_for": "Practitioner", "practitioner": practitioner,
+                "status": "Scheduled", "company": company
             })
             appointment.insert(ignore_permissions=True)
-            return {"status": "success", "message": f"Patient registered successfully for OPD. Appointment scheduled with {doc_name}."}
+            return {"status": "success", "message": f"Patient registered successfully for OPD. Appointment scheduled with {practitioner_name} on {appointment_date} at {appointment_time}."}
         else:
             inpatient = frappe.get_doc({"doctype": "Inpatient Record", "patient": patient.name, "scheduled_date": frappe.utils.today(),
-                                         "status": "Admitted", "company": "SSW Clinic Delhi"})
+                                         "status": "Admitted", "company": company})
             inpatient.insert(ignore_permissions=True)
             return {"status": "success", "message": "Patient registered and admitted to IPD successfully. Inpatient record created."}
 
@@ -2128,6 +2196,7 @@ def run_setup():
     seed_crm()
 
     create_therapist_capacity_dashboard()
+    attach_item_images()  # runs last — after every Item-creating step above
 
     frappe.db.commit()
     print("Setup execution completed and committed!")

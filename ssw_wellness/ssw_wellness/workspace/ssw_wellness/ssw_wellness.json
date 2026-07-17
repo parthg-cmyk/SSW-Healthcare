@@ -1,17 +1,17 @@
 {
  "app": "ssw_wellness",
  "charts": [],
- "content": "[{\"id\": \"ssw-blk-1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Your Shortcuts</span>\", \"col\": 12}}, {\"id\": \"ssw-blk-2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Patient\", \"col\": 4}}, {\"id\": \"ssw-blk-3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Patient Appointment\", \"col\": 4}}, {\"id\": \"ssw-blk-4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Doctor Schedule Grid\", \"col\": 4}}, {\"id\": \"ssw-blk-5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Therapist Utilization Dashboard\", \"col\": 4}}, {\"id\": \"ssw-blk-6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Invoice\", \"col\": 4}}, {\"id\": \"ssw-blk-7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inpatient Record\", \"col\": 4}}, {\"id\": \"ssw-blk-8\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ssw-blk-9\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Modules</span>\", \"col\": 12}}, {\"id\": \"ssw-blk-10\", \"type\": \"card\", \"data\": {\"card_name\": \"Patient Management\", \"col\": 4}}, {\"id\": \"ssw-blk-11\", \"type\": \"card\", \"data\": {\"card_name\": \"Therapy & Panchakarma\", \"col\": 4}}, {\"id\": \"ssw-blk-12\", \"type\": \"card\", \"data\": {\"card_name\": \"Practitioners & Facility\", \"col\": 4}}, {\"id\": \"ssw-blk-13\", \"type\": \"card\", \"data\": {\"card_name\": \"Inventory & Pharmacy\", \"col\": 4}}, {\"id\": \"ssw-blk-14\", \"type\": \"card\", \"data\": {\"card_name\": \"Finance & POS\", \"col\": 4}}, {\"id\": \"ssw-blk-15\", \"type\": \"card\", \"data\": {\"card_name\": \"CRM & Outreach\", \"col\": 4}}, {\"id\": \"ssw-blk-16\", \"type\": \"card\", \"data\": {\"card_name\": \"Dashboards & Tools\", \"col\": 4}}]",
- "creation": "2026-07-16 16:16:49.570927",
+ "content": "[{\"id\":\"ssw-blk-1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"ssw-blk-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Patient\",\"col\":4}},{\"id\":\"ssw-blk-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Patient Appointment\",\"col\":4}},{\"id\":\"ssw-blk-4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Doctor Schedule Grid\",\"col\":4}},{\"id\":\"ssw-blk-5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Therapist Utilization Dashboard\",\"col\":4}},{\"id\":\"ssw-blk-6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Invoice\",\"col\":4}},{\"id\":\"ssw-blk-7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Inpatient Record\",\"col\":4}},{\"id\":\"NrmeEED2oz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Patient Registration Portal\",\"col\":4}},{\"id\":\"ssw-blk-8\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"ssw-blk-9\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Modules</span>\",\"col\":12}},{\"id\":\"ssw-blk-10\",\"type\":\"card\",\"data\":{\"card_name\":\"Patient Management\",\"col\":4}},{\"id\":\"ssw-blk-11\",\"type\":\"card\",\"data\":{\"card_name\":\"Therapy & Panchakarma\",\"col\":4}},{\"id\":\"ssw-blk-12\",\"type\":\"card\",\"data\":{\"card_name\":\"Practitioners & Facility\",\"col\":4}},{\"id\":\"ssw-blk-13\",\"type\":\"card\",\"data\":{\"card_name\":\"Inventory & Pharmacy\",\"col\":4}},{\"id\":\"ssw-blk-14\",\"type\":\"card\",\"data\":{\"card_name\":\"Finance & POS\",\"col\":4}},{\"id\":\"ssw-blk-15\",\"type\":\"card\",\"data\":{\"card_name\":\"CRM & Outreach\",\"col\":4}},{\"id\":\"ssw-blk-16\",\"type\":\"card\",\"data\":{\"card_name\":\"Dashboards & Tools\",\"col\":4}}]",
+ "creation": "2026-07-17 10:01:45.483936",
  "custom_blocks": [],
- "docstatus": 1,
+ "docstatus": 0,
  "doctype": "Workspace",
  "hide_custom": 0,
  "icon": "hospital",
  "idx": 0,
  "indicator_color": "green",
  "is_hidden": 0,
- "label": "Ssw Wellness",
+ "label": "SSW Wellness",
  "link_type": "DocType",
  "links": [
   {
@@ -378,10 +378,10 @@
    "type": "Link"
   }
  ],
- "modified": "2026-07-16 16:20:50.782289",
+ "modified": "2026-07-17 10:14:55.077457",
  "modified_by": "Administrator",
  "module": "Ssw Wellness",
- "name": "Ssw Wellness",
+ "name": "SSW Wellness",
  "number_cards": [],
  "owner": "Administrator",
  "public": 1,
@@ -430,8 +430,15 @@
    "label": "Inpatient Record",
    "link_to": "Inpatient Record",
    "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Patient Registration Portal",
+   "type": "URL",
+   "url": "/register"
   }
  ],
- "title": "Ssw Wellness",
+ "title": "SSW Wellness",
  "type": "Workspace"
 }
